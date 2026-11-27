@@ -1310,6 +1310,57 @@ body.mode-output .preview-frame { position: static; border: 0; border-radius: 0;
 #btnAir.air-on { opacity: 1; color: #6fe08a; border-color: rgba(111,224,138,0.5); cursor: default; }
 .tab.wid::after { content: "WIDGET"; font-family: 'Source Sans 3', sans-serif; font-size: 9px; font-weight: 700; letter-spacing: 1.5px; margin-left: 8px; padding: 2px 5px; border: 1px solid currentColor; border-radius: 3px; opacity: 0.75; vertical-align: middle; }
 
+/* ===== NEWS WIRE (live lines from the Sensei Desk, in the control room only) ===== */
+.wirebox { background: linear-gradient(180deg, #0c121c, #070b12); border: 1px solid rgba(110,160,230,0.42); border-radius: 4px; padding: 12px 14px; }
+.wirebox .fb-title { color: #8fbcff; }
+.wirebox .fb-status { color: #8fbcff; margin-left: auto; }
+.wirebox .fb-status.bad { color: #ff8a8e; }
+.wirebox [hidden] { display: none !important; }
+.wire-list { margin-top: 10px; max-height: min(42vh, 460px); overflow-y: auto; border-top: 1px solid rgba(255,255,255,0.08); }
+.wirebox #wireOpts { margin-top: 2px; padding: 8px 10px; border: 1px solid rgba(255,255,255,0.08); border-radius: 4px; }
+.wirebox #btnWireOpts.on { color: #7fd69a; border-color: rgba(127,214,154,0.45); }
+.wire-tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 2px; }
+.wtab { font: 700 11.5px 'Source Sans 3', sans-serif; letter-spacing: 1.2px; color: var(--mute); background: transparent; border: 1px solid rgba(255,255,255,0.14); border-radius: 3px; padding: 5px 10px; cursor: pointer; }
+.wtab:hover { color: #fff; border-color: rgba(143,188,255,0.6); }
+.wtab.on { color: #0a0f18; background: #8fbcff; border-color: #8fbcff; }
+.wire-alert { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: 0 0 10px; padding: 9px 12px; border: 1px solid rgba(230,49,56,0.75); border-radius: 4px; background: rgba(230,49,56,0.14); }
+.wire-alert b { font: 400 17px 'Bebas Neue', sans-serif; letter-spacing: 2.5px; color: #ff6b70; }
+.wire-alert span { flex: 1; min-width: 200px; font: 700 14.5px/1.3 'Source Sans 3', sans-serif; color: #fff; overflow-wrap: anywhere; }
+.wire-badge { font: 700 11px 'Source Sans 3', sans-serif; letter-spacing: 1.5px; color: #fff; background: #c41e24; border: 0; border-radius: 3px; padding: 4px 8px; cursor: pointer; animation: wire-badge 1.4s ease-in-out infinite; }
+@keyframes wire-badge { 50% { background: #7a1216; } }
+@media (prefers-reduced-motion: reduce) { .wire-badge { animation: none; } }
+.wirebox #wireOpts .wire-keep { display: inline-flex; align-items: center; gap: 8px; font: 400 13.5px 'Source Sans 3', sans-serif; color: #fff; }
+/* ===== THE PREVIEW LEAVES ROOM FOR THE CONTROLS (the BIGGER PREVIEW button under it switches back) ===== */
+body:not(.pv-big):not(.mode-output) .preview-frame { width: min(100%, calc(44vh * 16 / 9)); align-self: center; }
+/* ===== THE GO-TO BAR: stays at the top of the left column while it scrolls ===== */
+.jumpbar { position: sticky; top: 0; z-index: 6; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; padding: 6px 8px; background: rgba(8,8,10,0.97); border: 1px solid rgba(255,255,255,0.09); border-radius: 4px; }
+.jumpbar .jb-l { font: 700 11px 'Source Sans 3', sans-serif; letter-spacing: 1.5px; color: var(--mute); margin-right: 2px; }
+.jumpbar button.jb { font: 400 15px 'Bebas Neue', sans-serif; letter-spacing: 2px; color: #fff; background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.14); border-radius: 3px; padding: 5px 11px 3px; cursor: pointer; }
+.jumpbar button.jb:hover { border-color: var(--g1); color: var(--g1); }
+.jumpbar button.jb.alert { background: #c41e24; border-color: #c41e24; color: #fff; }
+.jumpbar .jb-air { margin-left: auto; display: flex; align-items: center; gap: 8px; font: 700 12px 'Source Sans 3', sans-serif; letter-spacing: 1px; color: #ff8a8e; }
+.jumpbar .jb-air[hidden], .jumpbar .jb-air button[hidden] { display: none; }
+.quick > .flashbox, .quick > .cardbox { scroll-margin-top: 50px; }
+/* ===== ANY BOX IN THE CONTROL ROOM FOLDS TO ITS TITLE (click the title; remembered in this browser) ===== */
+.fb-fold { cursor: pointer; user-select: none; }
+.fb-fold::after { content: '\25BE'; margin-left: 8px; font: 400 12px 'Source Sans 3', sans-serif; opacity: 0.7; vertical-align: middle; }
+.folded .fb-fold::after { content: '\25B8'; }
+.folded > :not(.fb-head) { display: none !important; }
+.folded .fb-head { margin-bottom: 0; }
+.fb-fold:focus-visible { outline: 2px solid var(--g1); outline-offset: 3px; }
+.wire-list:empty { display: none; }
+.wrow { display: grid; grid-template-columns: 46px minmax(0, 1fr) auto; gap: 4px 10px; align-items: start; padding: 8px 2px; border-bottom: 1px solid rgba(255,255,255,0.06); }
+.wrow .wt { font: 700 12px 'Source Sans 3', sans-serif; letter-spacing: 1px; color: var(--mute); padding-top: 2px; }
+.wrow .wh { font: 700 14px/1.3 'Source Sans 3', sans-serif; color: #fff; overflow-wrap: anywhere; }
+.wrow .wm { display: block; margin-top: 2px; font: 600 11.5px 'Source Sans 3', sans-serif; letter-spacing: 1px; color: var(--mute); text-transform: uppercase; }
+.wrow .wm b { color: #ff6b70; font-weight: 700; margin-right: 8px; }
+.wrow .wm b.imp { color: var(--g1); }
+.wrow .wa { display: flex; gap: 6px; }
+.wrow .wa .btn { white-space: nowrap; }
+.wrow .wa .btn.in { color: #7fd69a; border-color: rgba(127,214,154,0.45); }
+.wrow.new { animation: wire-new 2.4s ease-out 1; }
+@keyframes wire-new { from { background: rgba(110,160,230,0.28); } to { background: transparent; } }
+@media (prefers-reduced-motion: reduce) { .wrow.new { animation: none; } }
 </style>
 </head>
 <body>
@@ -1446,6 +1497,40 @@ body.mode-output .preview-frame { position: static; border: 0; border-radius: 0;
           <span class="fb-status wsnd-state" id="wsndState"></span>
         </div>
         <p class="hint" style="margin:8px 0 0">No headline yet? Leave the box empty and press FULL-SCREEN BREAKING NEWS. It plays the title on its own, using the tag you picked (BREAKING, JUST IN, LIVE, ALERT).</p>
+      </div>
+
+      <div class="flashbox wirebox" id="wireBox" hidden>
+        <div class="fb-head">
+          <span class="fb-title">NEWS WIRE</span>
+          <span class="fb-sub" title="The words are the news desk's and go on air unchanged. A line taken down or corrected on the Desk is taken down or corrected in the ticker too.">Live lines from the Sensei Desk</span>
+          <button class="wire-badge" id="wireBadge" type="button" title="A breaking line has just arrived. Click to see it." hidden>BREAKING</button>
+          <button class="btn ghost sm" id="btnWireOpts" type="button" aria-expanded="false" aria-controls="wireOpts" title="What goes on air by itself, and the news key" hidden>AUTOMATIC: OFF</button>
+          <span class="fb-status" id="wireState"></span>
+        </div>
+        <div class="fb-row" id="wireKeyRow" hidden>
+          <input id="wireKey" class="inp grow" type="password" placeholder="Paste the news key, then press Enter" autocomplete="off" spellcheck="false">
+          <button class="btn sm" id="btnWireKey">CONNECT</button>
+        </div>
+        <div class="fb-row" id="wireOpts" hidden>
+          <label class="chk" title="A breaking line goes up as a flash without anybody pressing a button. Switch it on in one control room only."><input type="checkbox" id="wireAutoFlash"><span>Flash breaking lines by themselves</span></label>
+          <label class="chk" title="A breaking line takes over the whole screen first, with the sound and length picked under FULL-SCREEN BREAKING NEWS above, then leaves the banner behind. Switch it on in one control room only."><input type="checkbox" id="wireAutoFull" checked><span>Breaking lines take over the whole screen by themselves</span></label>
+          <label class="chk" title="Breaking and important lines join the ticker without anybody pressing a button."><input type="checkbox" id="wireAutoTicker"><span>Add important lines to the ticker by themselves</span></label>
+          <label class="chk" title="Puts the outlet after the headline, for example (REUTERS)."><input type="checkbox" id="wireSrc" checked><span>Name the outlet after the headline</span></label>
+          <span class="wire-keep" title="An ordinary story is old news quickly. It is taken off the ticker by itself after this long, whether you added it or it joined by itself. A line marked KEEP stays.">Normal stories leave the ticker after
+            <select id="wireShort" class="inp sel"><option value="10">10 MIN</option><option value="20" selected>20 MIN</option><option value="30">30 MIN</option><option value="60">1 HOUR</option><option value="0">SAME AS IMPORTANT</option></select></span>
+          <span class="wire-keep" title="Important and breaking lines stay longer, then leave by themselves, so yesterday's news never scrolls on today's show. A line marked KEEP stays.">Important and breaking after
+            <select id="wireKeep" class="inp sel"><option value="1">1 HOUR</option><option value="2">2 HOURS</option><option value="4" selected>4 HOURS</option><option value="8">8 HOURS</option><option value="0">NEVER</option></select></span>
+          <button class="btn ghost sm" id="btnWireClear" type="button" title="Takes every wire line off the ticker now. Lines marked KEEP stay.">TAKE ALL WIRE LINES OFF THE TICKER</button>
+          <button class="btn ghost sm" id="btnWireForget" title="Removes the news key from this browser">FORGET THE KEY</button>
+        </div>
+        <div class="wire-alert" id="wireAlert" role="status" hidden>
+          <b>BREAKING</b><span id="wireAlertText"></span>
+          <button class="btn sm hot" id="btnWireAlertFlash" type="button" title="Put it up as a flash now">FLASH</button>
+          <button class="btn sm hot" id="btnWireAlertFull" type="button" title="Take over the whole screen with it now">FULL SCREEN</button>
+          <button class="btn sm ghost" id="btnWireAlertNo" type="button" title="Leave this one">NOT THIS ONE</button>
+        </div>
+        <div class="wire-tabs" id="wireTabs" hidden></div>
+        <div class="wire-list" id="wireList"></div>
       </div>
 
       <div class="cardbox">
@@ -2011,6 +2096,12 @@ var Auth = {
 /* =========================================================
    Cloud backend: Firebase Realtime Database over HTTPS + push stream
    ========================================================= */
+/* A request that never answers must not hold up every button pressed after it: each one gets a time limit. */
+function timedFetch(url, opt, ms) {
+  if (typeof AbortController === 'undefined') return fetch(url, opt);
+  var ac = new AbortController(), t = setTimeout(function () { try { ac.abort(); } catch (e) {} }, ms || 10000);
+  return fetch(url, Object.assign({}, opt || {}, { signal: ac.signal })).finally(function () { clearTimeout(t); });
+}
 function CloudBackend() {
   var base = CFG.databaseURL, statusCb = function () {}, lastOk = null;
   function setStatus(ok) { if (ok !== lastOk) { lastOk = ok; statusCb(ok); } }
@@ -2026,8 +2117,8 @@ function CloudBackend() {
     if (authed && Auth.enabled) await Auth.fresh();
     var opt = { method: method, cache: 'no-store' };
     if (body !== undefined) { opt.body = JSON.stringify(body); opt.headers = { 'Content-Type': 'application/json' }; }
-    var r = await fetch(u(path, authed), opt);
-    if (r.status === 401 && authed && Auth.enabled) { await Auth.fresh(true); r = await fetch(u(path, authed), opt); }
+    var r = await timedFetch(u(path, authed), opt);
+    if (r.status === 401 && authed && Auth.enabled) { await Auth.fresh(true); r = await timedFetch(u(path, authed), opt); }
     if (!r.ok) { var e = new Error('HTTP ' + r.status); e.status = r.status; throw e; }
     return r.json();
   }
@@ -2036,7 +2127,7 @@ function CloudBackend() {
   function listen(path, cb, opts) {
     var push = !opts || opts.push !== false, every = (opts && opts.every) || 30000;
     var cache, es = null, sseAlive = false, closed = false, timer = null, lastJson, lastPush = 0;
-    function emit() { var j = JSON.stringify(cache === undefined ? null : cache); if (j === lastJson) return; lastJson = j; cb(cache === undefined ? null : clone(cache)); }
+    function emit() { if (closed) return; var j = JSON.stringify(cache === undefined ? null : cache); if (j === lastJson) return; lastJson = j; cb(cache === undefined ? null : clone(cache)); }
     function apply(kind, msg) {
       if (!msg || typeof msg.path !== 'string') return;
       var segs = msg.path.split('/').filter(Boolean), data = msg.data;
@@ -2057,7 +2148,7 @@ function CloudBackend() {
       var on = function (kind) { return function (e) { sseAlive = true; lastPush = Date.now(); setStatus(true); try { apply(kind, JSON.parse(e.data)); } catch (x) { return; } emit(); }; };
       es.addEventListener('put', on('put'));
       es.addEventListener('patch', on('patch'));
-      es.addEventListener('keep-alive', function () { sseAlive = true; setStatus(true); });
+      es.addEventListener('keep-alive', function () { sseAlive = true; lastPush = Date.now(); setStatus(true); });
       es.addEventListener('cancel', function () { sseAlive = false; });
       es.onerror = function () {
         sseAlive = false;
@@ -2068,8 +2159,10 @@ function CloudBackend() {
     async function poll() {
       if (closed) return;
       var started = Date.now();
-      try { var v = await req('GET', path); setStatus(true); if (lastPush < started) { cache = v === null ? undefined : v; emit(); } }
-      catch (e) { if (!sseAlive) setStatus(false); }
+      try { var v = await req('GET', path); if (closed) return; setStatus(true); if (lastPush < started) { cache = v === null ? undefined : v; emit(); } }
+      catch (e) { if (closed) return; if (!sseAlive) setStatus(false); }
+      /* A push stream that has said nothing for over a minute (it sends a keep-alive every 30 seconds) is treated as down. */
+      if (push && sseAlive && lastPush && Date.now() - lastPush > 75000) { sseAlive = false; if (es) { try { es.close(); } catch (x) {} es = null; } open(); }
       timer = setTimeout(poll, !push ? every : (sseAlive ? 60000 : 3000));
     }
     open(); poll();
@@ -3354,7 +3447,7 @@ function initOutput(showId, channel) {
   Stage.init({ interactive: false });
   window.__stage = Stage; Stage.warm();
   var bootTok, first = true, un = null, curId = null, lastMuted = null;
-  DB.onStatus(function (ok) { Stage.setOnline(ok); });
+  DB.onStatus(function (ok) { Stage.setOnline(ok); if (!ok) first = true; });   /* cut off: the next answer is a catch-up, never a replay */
   var cid = lsGet('overlaydesk.cid', null);
   if (!cid) { cid = 'o' + rid(); lsSet('overlaydesk.cid', cid); }
   var beat = 0;
@@ -3630,7 +3723,10 @@ function initControl() {
     $('pasteStoriesCount').textContent = 'Everything in the box is selected. Just paste.';
   };
   $('pasteStoriesTa').addEventListener('input', function () {
-    var lines = parseLines(this.value), fresh = lines.map(function (t) { return { id: rid(), text: t, on: true, keep: false }; });
+    var had = {};
+    C.draft.stories.forEach(function (s) { if (!s.keep && !had[s.text]) had[s.text] = s; });
+    /* A line whose words have not changed keeps its id: that is how a wire line is still taken down or corrected later. */
+    var lines = parseLines(this.value), fresh = lines.map(function (t) { var o = had[t]; if (o) { delete had[t]; return { id: o.id, text: t, on: o.on !== false, keep: false }; } return { id: rid(), text: t, on: true, keep: false }; });
     var total = fresh.length + pasteKept.length, out = new Array(total), i;
     /* Kept lines hold the slot they had. If the ticker held nothing else before, they go in after the first two new lines. */
     pasteKept.forEach(function (k, n) { var p = Math.min(pasteHadOthers ? k.at : Math.min(2, fresh.length) + n, total - 1); while (out[p]) p = p > 0 && !out[p - 1] ? p - 1 : p + 1; out[p] = k.s; });
@@ -3809,10 +3905,11 @@ function initControl() {
     var body = encodeParts(C.draft, keys);
     if (keys.indexOf('topics') >= 0) { syncTopics(); body.tstate = JSON.stringify(C.draft.tstate); }
     C.busy = true; refreshPub(); $('btnPublish').textContent = 'PUBLISHING...';
+    var sent = clone(C.draft);                              /* typing may carry on while the publish is on its way */
     try {
       await DB.patch('/shows/' + C.id, body);
-      keys.forEach(function (k) { C.live[k] = clone(C.draft[k]); });
-      if (body.tstate) { C.live.tstate = clone(C.draft.tstate); fill(['topics']); }
+      keys.forEach(function (k) { C.live[k] = clone(sent[k]); });
+      if (body.tstate) { C.live.tstate = clone(sent.tstate); fill(['topics']); }
       if (hadEmpty) buildStoryRows();
       $('pasteStories').hidden = true; $('pasteTopics').hidden = true;
       toast('On air');
@@ -3882,6 +3979,7 @@ function initControl() {
     if (!C.canEdit || !C.live) return;
     var s = C.live.tstate.slice(), c = s[i] || 'normal';
     s[i] = c === 'normal' ? 'current' : (c === 'current' ? 'done' : 'normal');
+    if (s[i] === 'current') for (var j = 0; j < s.length; j++) if (j !== i && s[j] === 'current') s[j] = 'done';   /* jumping to a topic finishes the one before */
     setStates(s);
   }
   function onResize(kind, val) {
@@ -3932,6 +4030,389 @@ function initControl() {
     if (await quick(body, 'The flash')) toast(full ? 'Breaking news is on air' : 'Flash is on air');
   }
   $('btnFlash').onclick = function () { sendFlash(0); };
+
+  /* =========================================================
+     NEWS WIRE: live lines from the Sensei Desk, in the control room
+
+     The control room reads the Desk's headlines (config.js: newsFeed) with a read-only key the
+     operator pastes in once; it stays in this browser and is never in the code or the cloud.
+     A line goes on air only through the show itself, exactly as a typed headline does, so the
+     on-air widget needs nothing new.
+
+     THE WORDS ARE THE NEWS DESK'S. A headline goes on air exactly as it was sent; the only thing
+     ever added is the outlet's name after it.
+
+     A ticker line that came from the wire carries the line's id and a mark of its headline in its
+     own id (nw-<id>-<mark>). That is how any control room, not only the one that added it, takes
+     it off the ticker when the Desk takes the line down, and corrects it when the Desk does.
+     ========================================================= */
+  var Wire = { url: String(CFG.newsFeed || ''), key: String(lsGet('overlaydesk.newsKey', '') || ''), lines: [], gone: [], ok: false, loaded: false, timer: null, known: {}, fresh: {}, flashQ: [], flashBusy: false, later: [], optsOpen: false, run: 0, sig: '', dueAt: 0, alert: null, filter: String(lsGet('overlaydesk.wireFilter', 'all') || 'all') };
+  var WIRE_TABS = [['all', 'ALL'], ['important', 'IMPORTANT'], ['markets', 'MARKETS'], ['stocks', 'STOCKS'], ['crypto', 'CRYPTO'], ['macro', 'ECONOMY']];
+  var WIRE_ALERT_AGE = 10 * 60000, WIRE_FLASH_AGE = 5 * 60000, WIRE_AUTO_SECS = 20, WIRE_EVENT_AGE = 45 * 60000;
+  var WIRE_POLL = 10000, WIRE_POLL_HIDDEN = 30000, WIRE_SHOWN = 30, WIRE_IN_TICKER = 8, WIRE_AUTO_AGE = 10 * 60000, WIRE_FLASH_GAP = 25000;
+  function wireMark(t) { var h = 5381, x = String(t || ''); for (var i = 0; i < x.length; i++) h = ((h * 33) ^ x.charCodeAt(i)) >>> 0; return h.toString(36); }
+  function wireHead(l) { return String(l.headline || '').replace(/\s+/g, ' ').trim(); }
+  function wireOutlet(l) { var s = l.source || {}; return s.kind === 'price' ? '' : String(s.label || s.name || '').replace(/\s+/g, ' ').trim(); }
+  function wireText(l) { var o = wireOutlet(l); return wireHead(l) + ($('wireSrc').checked && o ? ' (' + up(o) + ')' : ''); }
+  /* nwt-<minute it joined the ticker>-<line id>-<mark of its headline> for an important or breaking line, nws- for a
+     normal story, which stays a much shorter time. The first build wrote nw-<id>-<mark>, still read. */
+  function wireBig(l) { return l.tier === 'breaking' || l.tier === 'important'; }
+  function wireStoryId(l, joinedMin, short) {
+    if (short === undefined) short = !wireBig(l);
+    return (short ? 'nws-' : 'nwt-') + (joinedMin || Math.floor(Date.now() / 60000)).toString(36) + '-' + l.id + '-' + wireMark(wireHead(l));
+  }
+  function wireParts(storyId) {
+    var x = String(storyId || ''), m = /^nw([ts])-([0-9a-z]+)-(.+)-([0-9a-z]+)$/.exec(x);
+    if (m) return { short: m[1] === 's', at: parseInt(m[2], 36) || 0, id: m[3], mark: m[4] };
+    m = /^nw-(.+)-([0-9a-z]+)$/.exec(x);
+    return m ? { short: false, at: 0, id: m[1], mark: m[2] } : null;
+  }
+  function wireInTicker(l) { return !!(C.live && C.live.stories.some(function (s) { var p = wireParts(s.id); return p && p.id === String(l.id); })); }
+  /* Changing the ticker rebuilds its rows in the editor. Nothing automatic does that while somebody is typing in them. */
+  function wireTyping() { var a = document.activeElement; return !!(a && a.closest && (a.closest('#storyRows') || a.closest('#pasteStories'))); }
+  function wireAutoOn() { return $('wireAutoFlash').checked || $('wireAutoFull').checked; }
+  /* Breaking, as the Desk's own page means it: not a price move, and not an event that is already old news. */
+  function wireBreaking(l, now) {
+    if (l.tier !== 'breaking' || l.kind === 'price') return false;
+    var ev = l.event_time ? Date.parse(l.event_time) : NaN;
+    return !(ev && now - ev > WIRE_EVENT_AGE);
+  }
+  /* Nothing goes up by itself on a show that is only being prepared: it must be the show on the widget, or on air somewhere. */
+  function wireOnAir() { var b = $('btnAir'); return !!((b && b.classList.contains('air-on')) || $('previewAir').textContent.trim()); }
+  /* A break countdown or a message set to stay until it is cleared. The wire never replaces one by itself. */
+  function wireHoldUp() { var f = C.live && C.live.flash; return !!(f && f.text && (+f.until > Date.now() || !(+f.secs))); }
+  /* The same change is made to what is on air and to the editor's copy, as a flash does when it joins the ticker. */
+  function wireMutate(fn, label, extra) {
+    if (!C.canEdit || !C.live) return Promise.resolve(false);
+    var wasDirty = !same(effStories(), C.live.stories);
+    C.live.stories = fn(clone(C.live.stories));
+    C.draft.stories = wasDirty ? fn(clone(C.draft.stories)) : clone(C.live.stories);
+    buildStoryRows(); Stage.render(C.draft); refreshPub();
+    return quick(Object.assign({ stories: JSON.stringify(C.live.stories) }, extra || {}), label);
+  }
+  /* A wire line joins the front of the ticker; only the newest few wire lines stay (KEEP protects one). */
+  function wireAdder(l) {
+    var line = { id: wireStoryId(l), text: wireText(l), on: true, keep: false };
+    return function (arr) {
+      if (arr.some(function (s) { var p = wireParts(s.id); return p && p.id === String(l.id); })) return arr;
+      var n = 0;
+      return [clone(line)].concat(arr).filter(function (s) { if (!wireParts(s.id) || s.keep) return true; n++; return n <= WIRE_IN_TICKER; });
+    };
+  }
+  function wireToTicker(l, quiet) {
+    if (!C.canEdit || !C.live) { toast('Sign in to do that', true); return Promise.resolve(false); }
+    if (wireInTicker(l)) { if (!quiet) toast('That line is already in the ticker'); return Promise.resolve(false); }
+    return wireMutate(wireAdder(l), 'The ticker line').then(function (ok) { if (ok && !quiet) toast('Added to the ticker'); wirePaint(); return ok; });
+  }
+  function wireOffTicker(l) {
+    return wireMutate(function (arr) { return arr.filter(function (s) { var p = wireParts(s.id); return !(p && p.id === String(l.id)); }); }, 'Taking it off the ticker').then(function (ok) { if (ok) toast('Taken off the ticker'); wirePaint(); });
+  }
+  function wireFlash(l, auto, full) {
+    if (!C.canEdit || !C.live) { if (!auto) toast('Sign in to send a flash', true); return Promise.resolve(false); }
+    var fl = { id: rid(), tag: auto ? 'BREAKING' : $('flashTagSel').value, text: wireText(l), at: Date.now(), secs: auto ? WIRE_AUTO_SECS : (parseInt($('flashSecs').value, 10) || 0), wire: String(l.id) };
+    if (full || (auto && $('wireAutoFull').checked)) { fl.full = parseInt($('flashFullSecs').value, 10) || 7; fl.snd = $('flashSnd').checked ? 1 : 0; fl.sting = $('flashSting').value; }
+    C.live.flash = fl; C.draft.flash = fl;
+    var body = { flash: JSON.stringify(fl) };
+    var join = (auto || $('flashToTicker').checked) && !wireInTicker(l);
+    if (join && auto && wireTyping()) { join = false; Wire.later.push(l); }      /* it joins the ticker once the typing stops */
+    var p = join ? wireMutate(wireAdder(l), 'The flash', body) : quick(body, 'The flash');
+    Stage.render(C.draft); Stage.flash(fl, true); refreshPub(); flashStatus();
+    if (Wire.alert && String(Wire.alert.id) === String(l.id)) Wire.alert = null;
+    return p.then(function (ok) { if (ok && !auto) toast(full ? 'Breaking news is on air' : 'Flash is on air'); wirePaint(); return ok; });
+  }
+  /* Take-downs and corrections follow through to the ticker. A take-down also clears a flash of that line that is still up. */
+  function wireFollow() {
+    if (!C.canEdit || !C.live || !Wire.loaded) return;
+    var gone = {}, by = {};
+    Wire.gone.forEach(function (id) { gone[String(id)] = 1; });
+    Wire.lines.forEach(function (l) { by[String(l.id)] = l; });
+    var keepMs = (parseFloat($('wireKeep').value) || 0) * 3600000, shortMs = (parseFloat($('wireShort').value) || 0) * 60000, nowMin = Math.floor(Date.now() / 60000);
+    var fix = function (arr) {
+      var out = [];
+      arr.forEach(function (s) {
+        var p = wireParts(s.id), l = p && by[p.id];
+        if (p && gone[p.id]) return;
+        /* News that has scrolled for hours is no longer news: it leaves by itself unless it is marked KEEP. */
+        var stay = p ? (p.short && shortMs ? shortMs : keepMs) : 0;      /* a normal story has a short stay of its own */
+        if (p && p.at && stay && !s.keep && (nowMin - p.at) * 60000 > stay) return;
+        if (l && wireMark(wireHead(l)) !== p.mark) { out.push({ id: wireStoryId(l, p.at, p.short), text: wireText(l), on: s.on, keep: s.keep }); return; }
+        out.push(s);
+      });
+      return out;
+    };
+    var extra = null, f = C.live.flash;
+    if (f && f.wire && gone[String(f.wire)]) { C.live.flash = null; C.draft.flash = null; Stage.flash(null); flashStatus(); extra = { flash: 'null' }; }
+    var typing = wireTyping();
+    var takenDown = C.live.stories.some(function (s) { var p = wireParts(s.id); return p && gone[p.id]; });
+    if ((!typing || takenDown) && !same(fix(clone(C.live.stories)), C.live.stories)) wireMutate(fix, 'The ticker correction', extra);
+    else if (extra) quick(extra, 'Taking it down');
+    /* Lines that were held back from the ticker while somebody was typing in it. */
+    if (!typing && Wire.later.length) {
+      var due = Wire.later.filter(function (l) { return by[String(l.id)] && !wireInTicker(l); });
+      Wire.later = [];
+      due.forEach(function (l) { wireToTicker(by[String(l.id)], true); });
+    }
+  }
+  /* Lines that arrived since the last look, when the operator has asked for them to go up by themselves. */
+  function wireAuto(arrived) {
+    if (!C.canEdit || !C.live) return;
+    var now = Date.now(), live = wireOnAir();
+    arrived.forEach(function (l) {
+      var age = now - Date.parse(l.time), imp = l.tier === 'breaking' || l.tier === 'important';
+      if (!(age >= -WIRE_AUTO_AGE && age < WIRE_AUTO_AGE)) return;       /* a laptop waking up must not put old news on air */
+      var big = wireBreaking(l, now);
+      if (big && !(wireAutoOn() && live)) Wire.alert = l;                 /* nobody is sending it for the operator: say so */
+      if (!live) return;
+      if (big && wireAutoOn() && age < WIRE_FLASH_AGE) Wire.flashQ.push(l);
+      else if (imp && $('wireAutoTicker').checked) { if (wireTyping()) Wire.later.push(l); else wireToTicker(l, true); }
+    });
+    wirePump();
+  }
+  function wirePump() {
+    if (Wire.flashBusy || !Wire.flashQ.length) return;
+    var l = Wire.flashQ.shift();
+    Wire.flashBusy = true;
+    var done = function (ok) { setTimeout(function () { Wire.flashBusy = false; wirePump(); }, ok ? WIRE_FLASH_GAP : 0); };
+    /* A short, uneven wait: if two control rooms both have this switched on, the second sees the line already up and leaves it. */
+    setTimeout(function () {
+      var still = Wire.lines.some(function (x) { return String(x.id) === String(l.id); }), f = C.live && C.live.flash;
+      if (!still || !wireAutoOn() || !wireOnAir() || wireInTicker(l) || (f && String(f.wire || '') === String(l.id))) return done(false);
+      /* A break or an until-cleared message stays up: the line joins the ticker and waits behind the alert instead. */
+      if (wireHoldUp()) { Wire.alert = l; if (wireTyping()) Wire.later.push(l); else wireToTicker(l, true); wirePaint(); return done(false); }
+      wireFlash(l, true).then(done);
+    }, 300 + Math.floor(Math.random() * 1500));
+  }
+  /* The button that opens the settings also says what is switched on, so nothing automatic is ever hidden. */
+  function wireOptsLabel() {
+    var on = [];
+    if ($('wireAutoFlash').checked) on.push('FLASH');
+    if ($('wireAutoFull').checked) on.push('FULL SCREEN');
+    if ($('wireAutoTicker').checked) on.push('TICKER');
+    var b = $('btnWireOpts');
+    var paused = on.length > 0 && !wireOnAir();
+    b.textContent = 'AUTOMATIC: ' + (paused ? 'PAUSED, THIS SHOW IS NOT ON AIR' : on.length ? on.join(' + ') : 'OFF') + (Wire.optsOpen ? ' \u25B4' : ' \u25BE');
+    b.classList.toggle('on', on.length > 0 && !paused);
+    b.setAttribute('aria-expanded', Wire.optsOpen ? 'true' : 'false');
+  }
+  function wireStatus(txt, bad) { var e = $('wireState'); e.textContent = txt; e.classList.toggle('bad', !!bad); }
+  function wirePaint() {
+    var box = $('wireList'), hasKey = !!Wire.key;
+    $('wireKeyRow').hidden = hasKey && Wire.ok;
+    $('btnWireOpts').hidden = !(hasKey && Wire.loaded);
+    $('wireOpts').hidden = !(hasKey && Wire.loaded && Wire.optsOpen);
+    wireOptsLabel();
+    var ready = hasKey && Wire.loaded;
+    /* The breaking alert: only while the line is still on the wire, fresh, and not already up. */
+    var al = Wire.alert;
+    if (al && !(ready && Wire.lines.some(function (x) { return String(x.id) === String(al.id); }) && Date.now() - Date.parse(al.time) < WIRE_ALERT_AGE)) al = Wire.alert = null;
+    $('wireAlert').hidden = !al; $('wireBadge').hidden = !al;
+    var jb = document.querySelector('#jumpBar [data-j="news-wire"]');
+    if (jb) { jb.hidden = false; jb.classList.toggle('alert', !!al); jb.title = al ? 'A breaking line has just arrived' : 'Go to NEWS WIRE (and open it if it is folded)'; }
+    if (al) $('wireAlertText').textContent = wireText(al);
+    ['btnWireAlertFlash', 'btnWireAlertFull'].forEach(function (id) { $(id).disabled = !C.canEdit; });
+    $('wireTabs').hidden = !ready;
+    Array.prototype.forEach.call($('wireTabs').children, function (b) { b.classList.toggle('on', b.dataset.k === Wire.filter); b.setAttribute('aria-pressed', b.dataset.k === Wire.filter ? 'true' : 'false'); });
+    var fits = function (l) { return Wire.filter === 'all' ? true : Wire.filter === 'important' ? (l.tier === 'breaking' || l.tier === 'important') : l.category === Wire.filter; };
+    var shown = ready ? Wire.lines.filter(fits).slice(0, WIRE_SHOWN) : [];
+    /* Rebuilding every few seconds would swap a button out from under a finger and lose the place in the list. */
+    var sig = JSON.stringify([ready, !!C.canEdit, Wire.filter, shown.map(function (l) { return [l.id, wireHead(l), wireOutlet(l), l.tier, l.time, wireInTicker(l) ? 1 : 0, Wire.fresh[l.id] ? 1 : 0]; })]);
+    if (sig === Wire.sig) return;
+    Wire.sig = sig;
+    var keep = box.scrollTop;
+    box.textContent = '';
+    if (!hasKey || !Wire.loaded) return;
+    shown.forEach(function (l) {
+      var row = document.createElement('div'); row.className = 'wrow' + (Wire.fresh[l.id] ? ' new' : '');
+      var t = document.createElement('span'); t.className = 'wt'; t.textContent = hhmmIn(Date.parse(l.time) || Date.now(), 'Europe/London'); t.title = 'London time';
+      var mid = document.createElement('div'), h = document.createElement('span'), m = document.createElement('span');
+      h.className = 'wh'; h.textContent = wireHead(l);
+      m.className = 'wm';
+      if (l.tier === 'breaking' || l.tier === 'important') { var b = document.createElement('b'); b.textContent = l.tier === 'breaking' ? 'BREAKING' : 'IMPORTANT'; if (l.tier !== 'breaking') b.className = 'imp'; m.appendChild(b); }
+      m.appendChild(document.createTextNode(wireOutlet(l) || 'Price'));
+      mid.appendChild(h); mid.appendChild(m);
+      var acts = document.createElement('div'); acts.className = 'wa';
+      var fb = document.createElement('button'); fb.className = 'btn sm hot'; fb.type = 'button'; fb.textContent = 'FLASH'; fb.title = 'Put this line up as a flash now'; fb.disabled = !C.canEdit;
+      fb.onclick = function () { wireFlash(l, false, false); };
+      var ub = document.createElement('button'); ub.className = 'btn sm ghost'; ub.type = 'button'; ub.textContent = 'FULL'; ub.title = 'Take over the whole screen with this line now, then leave the banner behind'; ub.disabled = !C.canEdit;
+      ub.onclick = function () { wireFlash(l, false, true); };
+      var inT = wireInTicker(l), tb = document.createElement('button'); tb.className = 'btn sm ghost' + (inT ? ' in' : ''); tb.type = 'button'; tb.disabled = !C.canEdit;
+      tb.textContent = inT ? 'IN TICKER ×' : '+ TICKER'; tb.title = inT ? 'Take this line off the ticker' : 'Add this line to the ticker now';
+      tb.onclick = function () { if (wireInTicker(l)) wireOffTicker(l); else wireToTicker(l, false); };
+      acts.appendChild(fb); acts.appendChild(ub); acts.appendChild(tb);
+      row.appendChild(t); row.appendChild(mid); row.appendChild(acts); box.appendChild(row);
+    });
+    if (!shown.length) { var e = document.createElement('p'); e.className = 'hint'; e.style.margin = '10px 0 0'; e.textContent = Wire.lines.length ? 'No lines of that kind right now.' : 'No lines on the wire yet. They appear here as they go out.'; box.appendChild(e); }
+    box.scrollTop = keep;
+  }
+  async function wireLoad() {
+    clearTimeout(Wire.timer);
+    var run = ++Wire.run;
+    if (!Wire.url) return;
+    if (!Wire.key) { Wire.ok = false; wireStatus('NO KEY YET'); wirePaint(); return; }
+    var again = true, wait = 0;
+    try {
+      Wire.dueAt = 0;
+      var r = await timedFetch(Wire.url, { headers: { 'x-sensei-overlay-key': Wire.key }, cache: 'no-store', credentials: 'omit' }, 10000);
+      if (run !== Wire.run) return;
+      if (r.status === 401) { Wire.ok = false; wait = 60000; wireStatus('THE KEY WAS REFUSED. PASTE IT AGAIN', true); wirePaint(); return; }
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      var d = await r.json();
+      if (run !== Wire.run) return;
+      var lines = Array.isArray(d.lines) ? d.lines.filter(function (l) { return isObj(l) && l.id != null && wireHead(l); }) : [];
+      var arrived = [];
+      Wire.fresh = {};
+      lines.forEach(function (l) { if (!Wire.known[l.id]) { if (Wire.loaded) { arrived.push(l); Wire.fresh[l.id] = 1; } Wire.known[l.id] = 1; } });
+      Wire.lines = lines; Wire.gone = Array.isArray(d.gone) ? d.gone : [];
+      Wire.ok = true; Wire.loaded = true;
+      wireStatus('LIVE · ' + hhmmIn(Date.now(), 'Europe/London') + ' LONDON');
+      wireFollow();
+      if (arrived.length) wireAuto(arrived.reverse());
+      wirePaint();
+    } catch (e) {
+      if (run !== Wire.run) return;
+      Wire.ok = Wire.loaded;                               /* keep the lines on show; say it cannot be reached */
+      wireStatus('CANNOT REACH THE DESK. TRYING AGAIN', true); wirePaint();
+    } finally {
+      if (again && run === Wire.run) {
+        /* With anything automatic switched on the pace is kept even when the tab is behind another window. */
+        var every = wait || (document.hidden && !(wireAutoOn() || $('wireAutoTicker').checked) ? WIRE_POLL_HIDDEN : WIRE_POLL);
+        Wire.dueAt = Date.now() + every;
+        Wire.timer = setTimeout(wireLoad, every);
+      }
+    }
+  }
+  function wireConnect() {
+    var k = $('wireKey').value.trim();
+    if (!k) { $('wireKey').focus(); return; }
+    Wire.key = k; lsSet('overlaydesk.newsKey', k); $('wireKey').value = '';
+    wireStatus('CONNECTING'); wireLoad();
+  }
+  /* ---------- the preview's size: small leaves room for the controls, big is the old full width ---------- */
+  (function () {
+    var row = document.querySelector('.pv-row'), before = $('btnAir');
+    if (!row || !before) return;
+    var b = document.createElement('button'); b.type = 'button'; b.className = 'btn sm ghost'; b.id = 'btnPvSize';
+    function set(big) { document.body.classList.toggle('pv-big', big); b.textContent = big ? 'SMALLER PREVIEW' : 'BIGGER PREVIEW'; b.title = big ? 'Shrink the preview so more of the controls fit on screen' : 'Show the preview at full width'; }
+    b.onclick = function () { var big = !document.body.classList.contains('pv-big'); set(big); lsSet('overlaydesk.pvBig', big); window.dispatchEvent(new Event('resize')); };
+    set(!!lsGet('overlaydesk.pvBig', false));
+    row.insertBefore(b, before);
+  })();
+
+  /* ---------- the flash choices are remembered in this browser, as the card and sound choices already are ---------- */
+  ['flashSecs', 'flashFullSecs'].forEach(function (id) {
+    var el = $(id), saved = lsGet('overlaydesk.' + id, null);
+    if (!el) return;
+    if (saved !== null && el.querySelector('option[value="' + String(saved).replace(/[^0-9a-z]/gi, '') + '"]')) el.value = String(saved);
+    el.addEventListener('change', function () { lsSet('overlaydesk.' + id, el.value); });
+  });
+  ['flashSnd', 'flashToTicker'].forEach(function (id) {
+    var el = $(id), saved = lsGet('overlaydesk.' + id, null);
+    if (!el) return;
+    if (saved !== null) el.checked = !!saved;
+    el.addEventListener('change', function () { lsSet('overlaydesk.' + id, el.checked); });
+  });
+
+  /* ---------- the go-to bar: one press to reach any box, and what is on air, wherever the column is scrolled ---------- */
+  (function () {
+    var quick = document.querySelector('.quick'), col = document.querySelector('.leftcol');
+    if (!quick || !col) return;
+    var SHORT = { 'FLASH BANNER': 'FLASH', 'NEWS WIRE': 'NEWS', 'ON-SCREEN CARDS': 'CARDS', 'SOUND EFFECTS': 'SOUNDS', 'LIVE JOINS': 'JOINS' };
+    var bar = document.createElement('div'); bar.className = 'jumpbar'; bar.id = 'jumpBar';
+    var lab = document.createElement('span'); lab.className = 'jb-l'; lab.textContent = 'GO TO'; bar.appendChild(lab);
+    function chip(text, title, fn) { var b = document.createElement('button'); b.type = 'button'; b.className = 'jb'; b.textContent = text; b.title = title; b.onclick = fn; bar.appendChild(b); return b; }
+    chip('PREVIEW', 'Back to the top: the preview and the rundown buttons', function () { col.scrollTop = 0; });
+    Array.prototype.forEach.call(quick.querySelectorAll('.flashbox, .cardbox'), function (box) {
+      var title = box.querySelector('.fb-head .fb-title');
+      if (!title) return;
+      var name = title.textContent.trim();
+      var b = chip(SHORT[name] || name, 'Go to ' + name + ' (and open it if it is folded)', function () {
+        if (box.hidden) return;
+        if (box.classList.contains('folded')) title.click();
+        box.scrollIntoView({ block: 'start' });
+      });
+      b.dataset.j = name.toLowerCase().replace(/[^a-z]+/g, '-');
+      if (box.hidden) b.hidden = true;
+    });
+    /* What is on air right now, with the button that takes it down, mirrored from the flash box. */
+    var air = document.createElement('span'); air.className = 'jb-air'; air.id = 'jbAir'; bar.appendChild(air);
+    /* Built once and updated in place: a button that is rebuilt twice a second swallows the click that lands on it. */
+    var airText = document.createElement('span'), airBtn = document.createElement('button');
+    airBtn.type = 'button'; airBtn.className = 'btn ghost sm'; airBtn.textContent = 'TAKE IT DOWN'; airBtn.title = 'Takes the flash down now';
+    airBtn.onclick = function () { $('btnFlashClear').click(); };
+    air.appendChild(airText); air.appendChild(airBtn); air.hidden = true;
+    function mirror() {
+      var on = !$('btnFlashClear').hidden, txt = $('flashStatus').textContent.trim() || (on ? 'FLASH ON AIR' : '');
+      if (airText.textContent !== txt) airText.textContent = txt;
+      if (airBtn.hidden !== !on) airBtn.hidden = !on;
+      if (air.hidden !== !(txt || on)) air.hidden = !(txt || on);
+    }
+    if (window.MutationObserver) {
+      var mo = new MutationObserver(mirror);
+      mo.observe($('flashStatus'), { childList: true, characterData: true, subtree: true });
+      mo.observe($('btnFlashClear'), { attributes: true, attributeFilter: ['hidden'] });
+    }
+    quick.insertBefore(bar, quick.firstChild);
+    mirror();
+  })();
+
+  /* ---------- every box folds to its title ---------- */
+  Array.prototype.forEach.call(document.querySelectorAll('.flashbox, .cardbox'), function (box) {
+    var title = box.querySelector('.fb-head .fb-title');
+    if (!title) return;
+    var name = title.textContent.trim(), key = 'overlaydesk.fold.' + name.toLowerCase().replace(/[^a-z]+/g, '-');
+    var saved = lsGet(key, null);
+    function set(f) { box.classList.toggle('folded', f); title.setAttribute('aria-expanded', f ? 'false' : 'true'); }
+    function flip() { var f = !box.classList.contains('folded'); set(f); lsSet(key, f); }
+    title.classList.add('fb-fold'); title.setAttribute('role', 'button'); title.tabIndex = 0; title.title = 'Click to fold or unfold this box';
+    title.addEventListener('click', flip);
+    title.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.stopPropagation(); flip(); } });
+    set(saved === null ? name === 'LIVE JOINS' : !!saved);       /* the set-and-forget box starts folded */
+  });
+
+  if (Wire.url) {
+    $('wireBox').hidden = false;
+    ['wireAutoFlash', 'wireAutoFull', 'wireAutoTicker', 'wireSrc'].forEach(function (id) {
+      var saved = lsGet('overlaydesk.' + id, null);
+      if (saved !== null) $(id).checked = !!saved;
+      $(id).onchange = function () { lsSet('overlaydesk.' + id, $(id).checked); wireOptsLabel(); };
+    });
+    $('btnWireOpts').onclick = function () { Wire.optsOpen = !Wire.optsOpen; wirePaint(); };
+    WIRE_TABS.forEach(function (t) {
+      var b = document.createElement('button'); b.className = 'wtab'; b.type = 'button'; b.dataset.k = t[0]; b.textContent = t[1];
+      b.onclick = function () { Wire.filter = t[0]; lsSet('overlaydesk.wireFilter', t[0]); $('wireList').scrollTop = 0; wirePaint(); };
+      $('wireTabs').appendChild(b);
+    });
+    if (!WIRE_TABS.some(function (t) { return t[0] === Wire.filter; })) Wire.filter = 'all';
+    var keepSaved = lsGet('overlaydesk.wireKeep', null);
+    if (keepSaved !== null && $('wireKeep').querySelector('option[value="' + String(keepSaved).replace(/[^0-9]/g, '') + '"]')) $('wireKeep').value = String(keepSaved);
+    $('wireKeep').onchange = function () { lsSet('overlaydesk.wireKeep', $('wireKeep').value); wireFollow(); wirePaint(); };
+    var shortSaved = lsGet('overlaydesk.wireShort', null);
+    if (shortSaved !== null && $('wireShort').querySelector('option[value="' + String(shortSaved).replace(/[^0-9]/g, '') + '"]')) $('wireShort').value = String(shortSaved);
+    $('wireShort').onchange = function () { lsSet('overlaydesk.wireShort', $('wireShort').value); wireFollow(); wirePaint(); };
+    $('btnWireClear').onclick = function () {
+      if (!C.canEdit || !C.live) { toast('Sign in to do that', true); return; }
+      if (!C.live.stories.some(function (s) { return wireParts(s.id) && !s.keep; })) { toast('No wire lines in the ticker'); return; }
+      wireMutate(function (arr) { return arr.filter(function (s) { return !wireParts(s.id) || s.keep; }); }, 'Clearing the wire lines').then(function (ok) { if (ok) toast('Wire lines taken off the ticker'); wirePaint(); });
+    };
+    $('btnWireAlertFlash').onclick = function () { if (Wire.alert) wireFlash(Wire.alert, false, false); };
+    $('btnWireAlertFull').onclick = function () { if (Wire.alert) wireFlash(Wire.alert, false, true); };
+    $('btnWireAlertNo').onclick = function () { Wire.alert = null; wirePaint(); };
+    $('wireBadge').onclick = function () {
+      var box = $('wireBox');
+      if (box.classList.contains('folded')) box.querySelector('.fb-title').click();
+      box.scrollIntoView({ block: 'nearest' });
+    };
+    $('btnWireKey').onclick = wireConnect;
+    $('wireKey').addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); wireConnect(); } });
+    $('btnWireForget').onclick = function () { Wire.key = ''; Wire.ok = false; Wire.loaded = false; Wire.lines = []; Wire.known = {}; Wire.flashQ = []; Wire.later = []; lsDel('overlaydesk.newsKey'); clearTimeout(Wire.timer); wireStatus('NO KEY YET'); wirePaint(); };
+    document.addEventListener('visibilitychange', function () { if (!document.hidden && Wire.key) wireLoad(); });
+    /* A hidden tab's own timers are slowed to about one a minute; a worker's are not. It only says "look at the clock". */
+    try {
+      var beat = new Worker(URL.createObjectURL(new Blob(['setInterval(function(){postMessage(1)},4000)'], { type: 'text/javascript' })));
+      beat.onmessage = function () { if (Wire.key && Wire.dueAt && Date.now() >= Wire.dueAt + 1500) wireLoad(); };
+    } catch (e) { /* without a worker the page's own timer still runs */ }
+    wireLoad();
+  }
   /* One-tap holding messages. They are not added to the ticker and stay until taken down. */
   async function sendHold(kind) {
     if (!C.canEdit || !C.live) { toast('Sign in to send a message', true); return; }
@@ -3956,7 +4437,8 @@ function initControl() {
       else if (!(+fl.secs)) { on = true; txt = 'ON AIR UNTIL YOU TAKE IT DOWN'; }
       else { var left = Math.ceil(fl.secs - (Date.now() - fl.at) / 1000); if (left > 0) { on = true; txt = 'ON AIR · ' + (left >= 60 ? Math.floor(left / 60) + 'M ' : '') + (left % 60) + 'S LEFT'; } }
     }
-    $('flashStatus').textContent = txt; $('btnFlashClear').hidden = !on;
+    if ($('flashStatus').textContent !== txt) $('flashStatus').textContent = txt;
+    if ($('btnFlashClear').hidden !== !on) $('btnFlashClear').hidden = !on;
   }
   setInterval(flashStatus, 500);
   buildFlashRecent();
@@ -4230,6 +4712,7 @@ function initControl() {
       if (upd.length) fill(upd);
     }
     C.draft.flash = s.flash; C.draft.sys = s.sys;
+    if (Wire.url) wirePaint();                              /* IN TICKER on each wire line follows the show, whoever changed it */
     $('widgetSnd').checked = s.sys.wsnd !== 0; deskSndBox(); jnFill(); jnStatus();
     Stage.render(C.draft);
     Stage.flash(s.flash, !C.firstLive);
@@ -4338,7 +4821,7 @@ function initControl() {
   $('btnReload').onclick = async function () { if (await quick({ sys: JSON.stringify(Object.assign({}, C.live && C.live.sys, { reload: Date.now() })) }, 'The refresh')) toast('Told the overlay to refresh itself'); };
   $('btnSaveDefault').onclick = async function () {
     if (!C.canEdit) return;
-    var snap = clone(C.draft); snap.stories = effStories();
+    var snap = clone(C.draft); snap.stories = effStories().filter(function (x) { return x.keep || !/^nw[ts]?-/.test(x.id); });
     try { await DB.put('/defaults/' + C.id, encodeParts(snap, CONTENT)); toast('Saved as the default for ' + meta(C.id).name); }
     catch (e) { toast('Not saved: ' + why(e), true); }
   };
@@ -4509,7 +4992,8 @@ function initControl() {
       : 'Local server mode: this works on this computer and network only, with no sign-in.';
   }
   document.addEventListener('keydown', function (e) {
-    if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') { e.preventDefault(); publish(); return; }
+    if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') { e.preventDefault(); if ($('modalBack').hidden) publish(); return; }
+    if (e.key === ' ' && e.target && e.target.closest && e.target.closest('button, a, summary, label, [role="button"]')) return;
     if (e.key === 'Escape') { if (!$('modalBack').hidden) closeModal(); $('pasteStories').hidden = true; $('pasteTopics').hidden = true; return; }
     var tag = (e.target.tagName || '').toUpperCase();
     if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || !$('modalBack').hidden) return;
