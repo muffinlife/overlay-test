@@ -1352,6 +1352,12 @@ body:not(.pv-big):not(.mode-output) .preview-frame { width: min(100%, calc(44vh 
 .wrow { display: grid; grid-template-columns: 46px minmax(0, 1fr) auto; gap: 4px 10px; align-items: start; padding: 8px 2px; border-bottom: 1px solid rgba(255,255,255,0.06); }
 .wrow .wt { font: 700 12px 'Source Sans 3', sans-serif; letter-spacing: 1px; color: var(--mute); padding-top: 2px; }
 .wrow .wh { font: 700 14px/1.3 'Source Sans 3', sans-serif; color: #fff; overflow-wrap: anywhere; }
+.wrow a.wh { display: inline; text-decoration: none; cursor: pointer; }
+.wrow a.wh:hover { text-decoration: underline; text-decoration-color: #8fbcff; text-underline-offset: 3px; }
+.wrow .wart { display: inline-flex; align-items: center; gap: 6px; margin: 5px 0 0; font: 400 15px 'Bebas Neue', sans-serif; letter-spacing: 2px; color: #0a0f18; background: var(--g1); border: 1px solid var(--g1); border-radius: 3px; padding: 4px 10px 2px; text-decoration: none; cursor: pointer; }
+.wrow .wart:hover { filter: brightness(1.1); }
+.wrow .wart.small { font: 700 11px 'Source Sans 3', sans-serif; letter-spacing: 1px; color: var(--g1); background: transparent; border-color: rgba(224,176,64,0.5); padding: 3px 7px; }
+.wrow.has-art { background: rgba(224,176,64,0.06); }
 .wrow .wm { display: block; margin-top: 2px; font: 600 11.5px 'Source Sans 3', sans-serif; letter-spacing: 1px; color: var(--mute); text-transform: uppercase; }
 .wrow .wm b { color: #ff6b70; font-weight: 700; margin-right: 8px; }
 .wrow .wm b.imp { color: var(--g1); }
@@ -1515,7 +1521,7 @@ body:not(.pv-big):not(.mode-output) .preview-frame { width: min(100%, calc(44vh 
           <label class="chk" title="A breaking line goes up as a flash without anybody pressing a button. Switch it on in one control room only."><input type="checkbox" id="wireAutoFlash"><span>Flash breaking lines by themselves</span></label>
           <label class="chk" title="A breaking line takes over the whole screen first, with the sound and length picked under FULL-SCREEN BREAKING NEWS above, then leaves the banner behind. Switch it on in one control room only."><input type="checkbox" id="wireAutoFull" checked><span>Take over the whole screen by themselves</span></label>
           <span class="wire-keep" title="Breaking is the news desk's top grade and is rare: some days have none. Important is the next grade down, a few lines a day.">Full screen for
-            <select id="wireFullFor" class="inp sel"><option value="breaking" selected>BREAKING ONLY</option><option value="important">BREAKING AND IMPORTANT</option></select></span>
+            <select id="wireFullFor" class="inp sel"><option value="breaking">BREAKING ONLY</option><option value="important" selected>BREAKING AND IMPORTANT</option></select></span>
           <label class="chk" title="Breaking and important lines join the ticker without anybody pressing a button."><input type="checkbox" id="wireAutoTicker"><span>Add important lines to the ticker by themselves</span></label>
           <label class="chk" title="Puts the outlet after the headline, for example (REUTERS)."><input type="checkbox" id="wireSrc" checked><span>Name the outlet after the headline</span></label>
           <span class="wire-keep" title="An ordinary story is old news quickly. It is taken off the ticker by itself after this long, whether you added it or it joined by itself. A line marked KEEP stays.">Normal stories leave the ticker after
@@ -4049,7 +4055,7 @@ function initControl() {
      it off the ticker when the Desk takes the line down, and corrects it when the Desk does.
      ========================================================= */
   var Wire = { url: String(CFG.newsFeed || ''), key: String(lsGet('overlaydesk.newsKey', '') || ''), lines: [], gone: [], ok: false, loaded: false, timer: null, known: {}, fresh: {}, flashQ: [], flashBusy: false, later: [], optsOpen: false, run: 0, sig: '', dueAt: 0, alert: null, filter: String(lsGet('overlaydesk.wireFilter', 'all') || 'all') };
-  var WIRE_TABS = [['all', 'ALL'], ['important', 'IMPORTANT'], ['markets', 'MARKETS'], ['stocks', 'STOCKS'], ['crypto', 'CRYPTO'], ['macro', 'ECONOMY']];
+  var WIRE_TABS = [['all', 'ALL'], ['important', 'IMPORTANT'], ['articles', 'WITH ARTICLE'], ['markets', 'MARKETS'], ['stocks', 'STOCKS'], ['crypto', 'CRYPTO'], ['macro', 'ECONOMY']];
   var WIRE_ALERT_AGE = 10 * 60000, WIRE_FLASH_AGE = 5 * 60000, WIRE_AUTO_SECS = 20, WIRE_EVENT_AGE = 45 * 60000;
   var WIRE_POLL = 10000, WIRE_POLL_HIDDEN = 30000, WIRE_SHOWN = 30, WIRE_IN_TICKER = 8, WIRE_AUTO_AGE = 10 * 60000, WIRE_FLASH_GAP = 25000;
   function wireMark(t) { var h = 5381, x = String(t || ''); for (var i = 0; i < x.length; i++) h = ((h * 33) ^ x.charCodeAt(i)) >>> 0; return h.toString(36); }
@@ -4073,6 +4079,10 @@ function initControl() {
   /* Changing the ticker rebuilds its rows in the editor. Nothing automatic does that while somebody is typing in them. */
   function wireTyping() { var a = document.activeElement; return !!(a && a.closest && (a.closest('#storyRows') || a.closest('#pasteStories'))); }
   function wireAutoOn() { return $('wireAutoFlash').checked || $('wireAutoFull').checked; }
+  /* The line's own page on the Desk (the members' news page, with the line open). Worked out from the feed's address. */
+  function wireStoryUrl(l) { try { return new URL('/news?story=' + encodeURIComponent(String(l.id)), Wire.url).href; } catch (e) { return ''; } }
+  /* A proper article is one with more than a couple of paragraphs. */
+  function wireArticle(l) { return l.has_article === true ? ((+l.article_paragraphs || 0) > 2 ? 'full' : 'short') : ''; }
   /* The clock the news box speaks in follows whose show is open: London for Sensei's shows, Chicago for Martyn's. */
   var WIRE_ZONES = { sensei: 'Europe/London', martyn: 'America/Chicago' };
   function wireZone() { var o = ''; try { o = meta(C.id).owner; } catch (e) {} return WIRE_ZONES[o] || 'Europe/London'; }
@@ -4220,15 +4230,15 @@ function initControl() {
     $('wireAlert').hidden = !al; $('wireBadge').hidden = !al;
     var jb = document.querySelector('#jumpBar [data-j="news-wire"]');
     if (jb) { jb.hidden = false; jb.classList.toggle('alert', !!al); jb.title = al ? 'A breaking line has just arrived' : 'Go to NEWS WIRE (and open it if it is folded)'; }
-    if (al) $('wireAlertText').textContent = wireText(al);
+    if (al) { $('wireAlertText').textContent = wireText(al) + (wireArticle(al) === 'full' ? '  \u00B7  THERE IS AN ARTICLE ON THIS' : ''); }
     ['btnWireAlertFlash', 'btnWireAlertFull'].forEach(function (id) { $(id).disabled = !C.canEdit; });
     $('wireTabs').hidden = !ready;
     Array.prototype.forEach.call($('wireTabs').children, function (b) { b.classList.toggle('on', b.dataset.k === Wire.filter); b.setAttribute('aria-pressed', b.dataset.k === Wire.filter ? 'true' : 'false'); });
-    var fits = function (l) { return Wire.filter === 'all' ? true : Wire.filter === 'important' ? (l.tier === 'breaking' || l.tier === 'important') : l.category === Wire.filter; };
+    var fits = function (l) { return Wire.filter === 'all' ? true : Wire.filter === 'important' ? (l.tier === 'breaking' || l.tier === 'important') : Wire.filter === 'articles' ? !!wireArticle(l) : l.category === Wire.filter; };
     var shown = ready ? Wire.lines.filter(fits).slice(0, WIRE_SHOWN) : [];
     /* Rebuilding every few seconds would swap a button out from under a finger and lose the place in the list. */
     var tz = wireZone();
-    var sig = JSON.stringify([ready, !!C.canEdit, Wire.filter, tz, shown.map(function (l) { return [l.id, wireHead(l), wireOutlet(l), l.tier, l.time, wireInTicker(l) ? 1 : 0, Wire.fresh[l.id] ? 1 : 0]; })]);
+    var sig = JSON.stringify([ready, !!C.canEdit, Wire.filter, tz, shown.map(function (l) { return [l.id, wireHead(l), wireOutlet(l), l.tier, l.time, wireInTicker(l) ? 1 : 0, Wire.fresh[l.id] ? 1 : 0, wireArticle(l)]; })]);
     if (sig === Wire.sig) return;
     Wire.sig = sig;
     var keep = box.scrollTop;
@@ -4237,12 +4247,22 @@ function initControl() {
     shown.forEach(function (l) {
       var row = document.createElement('div'); row.className = 'wrow' + (Wire.fresh[l.id] ? ' new' : '');
       var t = document.createElement('span'); t.className = 'wt'; t.textContent = hhmmIn(Date.parse(l.time) || Date.now(), tz); t.title = zoneShort(tz) + ' time';
-      var mid = document.createElement('div'), h = document.createElement('span'), m = document.createElement('span');
+      var url = wireStoryUrl(l), art = wireArticle(l);
+      var mid = document.createElement('div'), h = document.createElement(url ? 'a' : 'span'), m = document.createElement('span');
       h.className = 'wh'; h.textContent = wireHead(l);
+      if (url) { h.href = url; h.target = '_blank'; h.rel = 'noopener'; h.title = 'Open this story on the Desk (new tab)'; }
+      if (art) row.className += ' has-art';
       m.className = 'wm';
       if (l.tier === 'breaking' || l.tier === 'important') { var b = document.createElement('b'); b.textContent = l.tier === 'breaking' ? 'BREAKING' : 'IMPORTANT'; if (l.tier !== 'breaking') b.className = 'imp'; m.appendChild(b); }
       m.appendChild(document.createTextNode(wireOutlet(l) || 'Price'));
       mid.appendChild(h); mid.appendChild(m);
+      if (art && url) {
+        /* The bigger stories say so: there is an article to read on the Desk before talking about this one. */
+        var ab = document.createElement('a'); ab.className = 'wart' + (art === 'short' ? ' small' : ''); ab.href = url; ab.target = '_blank'; ab.rel = 'noopener';
+        ab.textContent = art === 'full' ? 'THERE IS AN ARTICLE ON THIS \u00B7 READ IT' : 'SHORT ARTICLE';
+        ab.title = 'Open the article on the Desk (new tab)';
+        mid.appendChild(document.createElement('br')); mid.appendChild(ab);
+      }
       var acts = document.createElement('div'); acts.className = 'wa';
       var fb = document.createElement('button'); fb.className = 'btn sm hot'; fb.type = 'button'; fb.textContent = 'FLASH'; fb.title = 'Put this line up as a flash now'; fb.disabled = !C.canEdit;
       fb.onclick = function () { wireFlash(l, false, false); };
