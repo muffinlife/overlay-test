@@ -1524,10 +1524,10 @@ body:not(.pv-big):not(.mode-output) .preview-frame { width: min(100%, calc(44vh 
           <button class="btn sm" id="btnWireKey">CONNECT</button>
         </div>
         <div class="fb-row" id="wireOpts" hidden>
-          <label class="chk" title="A line goes up as a flash without anybody pressing a button. Pick which lines beside it. Switch it on in one control room only."><input type="checkbox" id="wireAutoFlash"><span>Flash lines by themselves</span></label>
+          <label class="chk" title="A line goes up as a flash without anybody pressing a button. Pick which lines beside it. Saved with the show: every control room on this show has the same settings."><input type="checkbox" id="wireAutoFlash"><span>Flash lines by themselves</span></label>
           <span class="wire-keep" title="Which lines go up as a flash by themselves. The news desk grades every line: breaking (rare), important (a few a day), standard (most of the day's news) and small. A standard line flashes red, an important line yellow.">Flash for
             <select id="wireFlashFor" class="inp sel"><option value="breaking" selected>BREAKING ONLY</option><option value="important">IMPORTANT AND BREAKING</option><option value="standard">STANDARD AND ABOVE</option><option value="all">EVERY NEW STORY</option></select></span>
-          <label class="chk" title="A breaking line takes over the whole screen first, with the sound and length picked under FULL-SCREEN BREAKING NEWS above, then leaves the banner behind. Switch it on in one control room only."><input type="checkbox" id="wireAutoFull" checked><span>Take over the whole screen by themselves</span></label>
+          <label class="chk" title="A breaking line takes over the whole screen first, with the sound and length picked under FULL-SCREEN BREAKING NEWS above, then leaves the banner behind. Saved with the show: every control room on this show has the same settings."><input type="checkbox" id="wireAutoFull" checked><span>Take over the whole screen by themselves</span></label>
           <span class="wire-keep" title="Breaking is the news desk's top grade and is rare: some days have none. Important is the next grade down, a few lines a day.">Full screen for
             <select id="wireFullFor" class="inp sel"><option value="breaking">BREAKING ONLY</option><option value="important" selected>BREAKING AND IMPORTANT</option></select></span>
           <label class="chk" title="Lines join the ticker without anybody pressing a button. Pick which lines beside it."><input type="checkbox" id="wireAutoTicker"><span>Add lines to the ticker by themselves</span></label>
@@ -4231,6 +4231,37 @@ function initControl() {
       wireFlash(l, true).then(done);
     }, 300 + Math.floor(Math.random() * 1500));
   }
+  /* WHAT GOES UP BY ITSELF IS SAVED WITH THE SHOW (sys.wire), so every control room on a show has the same
+     settings: change them in one and the other follows. A show that has never had them set keeps this browser's own. */
+  var WIRE_CHECKS = ['wireAutoFlash', 'wireAutoFull', 'wireAutoTicker', 'wireSrc'], WIRE_PICKS = ['wireFlashFor', 'wireFullFor', 'wireTickerFor', 'wireShort', 'wireKeep'];
+  function wireSet() {
+    var w = {};
+    WIRE_CHECKS.forEach(function (id) { w[id] = $(id).checked ? 1 : 0; });
+    WIRE_PICKS.forEach(function (id) { w[id] = String($(id).value); });
+    return w;
+  }
+  function wireSave() {
+    if (!C.canEdit || !C.live) return;
+    var w = wireSet();
+    if (same(C.live.sys && C.live.sys.wire, w)) return;
+    var sys = Object.assign({}, C.live.sys, { wire: w });
+    C.live.sys = sys; if (C.draft) C.draft.sys = sys;
+    quick({ sys: JSON.stringify(sys) }, 'The news setting');
+  }
+  function wireApply(w) {
+    if (!isObj(w)) return;
+    var changed = false;
+    WIRE_CHECKS.forEach(function (id) {
+      if (w[id] === undefined) return;
+      var on = !!+w[id];
+      if ($(id).checked !== on) { $(id).checked = on; lsSet('overlaydesk.' + id, on); changed = true; }
+    });
+    WIRE_PICKS.forEach(function (id) {
+      var v = String(w[id] === undefined ? '' : w[id]), ok = [].some.call($(id).options, function (o) { return o.value === v; });
+      if (ok && $(id).value !== v) { $(id).value = v; lsSet('overlaydesk.' + id, v); changed = true; }
+    });
+    if (changed) { wireOptsLabel(); wireFollow(); }
+  }
   /* The button that opens the settings also says what is switched on, so nothing automatic is ever hidden. */
   function wireOptsLabel() {
     var on = [];
@@ -4438,6 +4469,7 @@ function initControl() {
       $(id).onchange = function () { lsSet('overlaydesk.' + id, $(id).checked); wireOptsLabel(); };
     });
     $('btnWireOpts').onclick = function () { Wire.optsOpen = !Wire.optsOpen; wirePaint(); };
+    WIRE_CHECKS.concat(WIRE_PICKS).forEach(function (id) { $(id).addEventListener('change', wireSave); });
     WIRE_TABS.forEach(function (t) {
       var b = document.createElement('button'); b.className = 'wtab'; b.type = 'button'; b.dataset.k = t[0]; b.textContent = t[1];
       b.onclick = function () { Wire.filter = t[0]; lsSet('overlaydesk.wireFilter', t[0]); $('wireList').scrollTop = 0; wirePaint(); };
@@ -4781,7 +4813,7 @@ function initControl() {
       if (upd.length) fill(upd);
     }
     C.draft.flash = s.flash; C.draft.sys = s.sys;
-    if (Wire.url) wirePaint();                              /* IN TICKER on each wire line follows the show, whoever changed it */
+    if (Wire.url) { wireApply(s.sys.wire); wirePaint(); }   /* IN TICKER on each wire line follows the show, whoever changed it; so do the settings */
     $('widgetSnd').checked = s.sys.wsnd !== 0; deskSndBox(); jnFill(); jnStatus();
     Stage.render(C.draft);
     Stage.flash(s.flash, !C.firstLive);
