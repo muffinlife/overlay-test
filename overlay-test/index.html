@@ -4080,7 +4080,9 @@ function initControl() {
   function wireTyping() { var a = document.activeElement; return !!(a && a.closest && (a.closest('#storyRows') || a.closest('#pasteStories'))); }
   function wireAutoOn() { return $('wireAutoFlash').checked || $('wireAutoFull').checked; }
   /* The line's own page on the Desk (the members' news page, with the line open). Worked out from the feed's address. */
-  function wireStoryUrl(l) { try { return new URL('/news?story=' + encodeURIComponent(String(l.id)), Wire.url).href; } catch (e) { return ''; } }
+  /* The story opens in the Desk's reading view (view=read): one centred column, large type, in the
+     middle of the screen, for showing on the stream. Only this link opens it; the members' page is unchanged. */
+  function wireStoryUrl(l) { try { return new URL('/news?story=' + encodeURIComponent(String(l.id)) + '&view=read', Wire.url).href; } catch (e) { return ''; } }
   /* A proper article is one with more than a couple of paragraphs. */
   function wireArticle(l) { return l.has_article === true ? ((+l.article_paragraphs || 0) > 2 ? 'full' : 'short') : ''; }
   /* The clock the news box speaks in follows whose show is open: London for Sensei's shows, Chicago for Martyn's. */
