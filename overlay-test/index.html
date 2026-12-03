@@ -1533,6 +1533,8 @@ body:not(.pv-big):not(.mode-output) .preview-frame { width: min(100%, calc(44vh 
           <label class="chk" title="Lines join the ticker without anybody pressing a button. Pick which lines beside it."><input type="checkbox" id="wireAutoTicker"><span>Add lines to the ticker by themselves</span></label>
           <span class="wire-keep" title="Which lines join the scrolling ticker by themselves.">Ticker for
             <select id="wireTickerFor" class="inp sel"><option value="important" selected>IMPORTANT AND BREAKING</option><option value="standard">STANDARD AND ABOVE</option><option value="all">EVERY NEW STORY</option></select></span>
+          <span class="wire-keep" title="A live event the news desk is listening to (a hearing, a speech, a results call). LIKE OTHER NEWS: its updates follow the choices above. EVERY UPDATE: every update of the event flashes and joins the ticker whatever its grade; other news follows the choices above. ONLY THE EVENT: while the event is live, every update of it goes up, and other news goes up only when it is breaking. Each line keeps its own colour. Saved with the show.">Live event
+            <select id="wireEventFor" class="inp sel"><option value="same" selected>LIKE OTHER NEWS</option><option value="all">EVERY UPDATE OF THE EVENT</option><option value="only">ONLY THE EVENT WHILE IT IS LIVE</option></select></span>
           <label class="chk" title="Puts the outlet after the headline, for example (REUTERS)."><input type="checkbox" id="wireSrc" checked><span>Name the outlet after the headline</span></label>
           <span class="wire-keep" title="An ordinary story is old news quickly. It is taken off the ticker by itself after this long, whether you added it or it joined by itself. A line marked KEEP stays.">Normal stories leave the ticker after
             <select id="wireShort" class="inp sel"><option value="10">10 MIN</option><option value="20" selected>20 MIN</option><option value="30">30 MIN</option><option value="60">1 HOUR</option><option value="0">SAME AS IMPORTANT</option></select></span>
@@ -4066,7 +4068,7 @@ function initControl() {
      it off the ticker when the Desk takes the line down, and corrects it when the Desk does.
      ========================================================= */
   var Wire = { url: String(CFG.newsFeed || ''), key: String(lsGet('overlaydesk.newsKey', '') || ''), lines: [], gone: [], ok: false, loaded: false, timer: null, known: {}, fresh: {}, flashQ: [], flashBusy: false, later: [], optsOpen: false, run: 0, sig: '', dueAt: 0, alert: null, filter: String(lsGet('overlaydesk.wireFilter', 'all') || 'all') };
-  var WIRE_TABS = [['all', 'ALL'], ['important', 'IMPORTANT'], ['articles', 'WITH ARTICLE'], ['markets', 'MARKETS'], ['stocks', 'STOCKS'], ['crypto', 'CRYPTO'], ['macro', 'ECONOMY']];
+  var WIRE_TABS = [['all', 'ALL'], ['event', 'LIVE EVENT'], ['important', 'IMPORTANT'], ['articles', 'WITH ARTICLE'], ['markets', 'MARKETS'], ['stocks', 'STOCKS'], ['crypto', 'CRYPTO'], ['macro', 'ECONOMY']];
   var WIRE_ALERT_AGE = 10 * 60000, WIRE_FLASH_AGE = 5 * 60000, WIRE_AUTO_SECS = 20, WIRE_EVENT_AGE = 45 * 60000;
   var WIRE_POLL = 10000, WIRE_POLL_HIDDEN = 30000, WIRE_SHOWN = 30, WIRE_IN_TICKER = 8, WIRE_AUTO_AGE = 10 * 60000, WIRE_FLASH_GAP = 25000;
   function wireMark(t) { var h = 5381, x = String(t || ''); for (var i = 0; i < x.length; i++) h = ((h * 33) ^ x.charCodeAt(i)) >>> 0; return h.toString(36); }
@@ -4200,6 +4202,15 @@ function initControl() {
       due.forEach(function (l) { wireToTicker(by[String(l.id)], true); });
     }
   }
+  /* A LIVE EVENT. The Desk marks each line of an event it is listening to (live_event) and its closing summary
+     (event_summary). The event counts as live while its newest update is under ten minutes old and no summary has come after it. */
+  var WIRE_EVENT_LIVE = 10 * 60000;
+  function wireEventMode() { var e = $('wireEventFor'), v = e ? e.value : 'same'; return v === 'all' || v === 'only' ? v : 'same'; }
+  function wireEventOn(now) {
+    var newest = 0, ended = 0;
+    Wire.lines.forEach(function (l) { if (!l.live_event) return; var t = Date.parse(l.time) || 0; if (l.event_summary) ended = Math.max(ended, t); else newest = Math.max(newest, t); });
+    return newest > ended && now - newest < WIRE_EVENT_LIVE;
+  }
   /* Lines that arrived since the last look, when the operator has asked for them to go up by themselves. */
   function wireAuto(arrived) {
     if (!C.canEdit || !C.live) return;
@@ -4211,9 +4222,15 @@ function initControl() {
       if (big && !(wireAutoOn() && live)) Wire.alert = l;                 /* nobody is sending it for the operator: say so */
       if (!live) return;
       /* It goes up by itself when its grade is one the operator picked: as a flash, or as a full screen (which leaves a flash behind). */
-      var up1 = wireNews(l, now) && (($('wireAutoFlash').checked && rank >= wireFloor('wireFlashFor')) || wireFullFits(l));
+      var flashOk = $('wireAutoFlash').checked && rank >= wireFloor('wireFlashFor'), tickerOk = $('wireAutoTicker').checked && rank >= wireFloor('wireTickerFor'), fullOk = wireFullFits(l);
+      /* A LIVE EVENT (the "Live event" setting). Every update of the event goes up whatever its grade; with ONLY THE EVENT,
+         other news stands back while the event is live unless it is breaking. The line's own grade still picks its colour. */
+      var mode = wireEventMode();
+      if (mode !== 'same' && l.live_event) { flashOk = $('wireAutoFlash').checked; tickerOk = $('wireAutoTicker').checked; }
+      else if (mode === 'only' && !l.live_event && l.tier !== 'breaking' && wireEventOn(now)) { flashOk = false; tickerOk = false; fullOk = false; }
+      var up1 = wireNews(l, now) && (flashOk || fullOk);
       if (up1 && age < WIRE_FLASH_AGE) Wire.flashQ.push(l);
-      else if ($('wireAutoTicker').checked && rank >= wireFloor('wireTickerFor')) { if (wireTyping()) Wire.later.push(l); else wireToTicker(l, true); }
+      else if (tickerOk) { if (wireTyping()) Wire.later.push(l); else wireToTicker(l, true); }
     });
     wirePump();
   }
@@ -4233,7 +4250,7 @@ function initControl() {
   }
   /* WHAT GOES UP BY ITSELF IS SAVED WITH THE SHOW (sys.wire), so every control room on a show has the same
      settings: change them in one and the other follows. A show that has never had them set keeps this browser's own. */
-  var WIRE_CHECKS = ['wireAutoFlash', 'wireAutoFull', 'wireAutoTicker', 'wireSrc'], WIRE_PICKS = ['wireFlashFor', 'wireFullFor', 'wireTickerFor', 'wireShort', 'wireKeep'];
+  var WIRE_CHECKS = ['wireAutoFlash', 'wireAutoFull', 'wireAutoTicker', 'wireSrc'], WIRE_PICKS = ['wireFlashFor', 'wireFullFor', 'wireTickerFor', 'wireShort', 'wireKeep', 'wireEventFor'];
   function wireSet() {
     var w = {};
     WIRE_CHECKS.forEach(function (id) { w[id] = $(id).checked ? 1 : 0; });
@@ -4269,6 +4286,7 @@ function initControl() {
     if ($('wireAutoFlash').checked) on.push('FLASH (' + names[$('wireFlashFor').value] + ')');
     if ($('wireAutoFull').checked) on.push($('wireFullFor').value === 'important' ? 'FULL SCREEN (BREAKING + IMPORTANT)' : 'FULL SCREEN (BREAKING)');
     if ($('wireAutoTicker').checked) on.push('TICKER (' + names[$('wireTickerFor').value] + ')');
+    if (on.length && wireEventMode() !== 'same') on.push(wireEventMode() === 'only' ? 'ONLY THE LIVE EVENT' : 'EVERY EVENT UPDATE');
     var b = $('btnWireOpts');
     var paused = on.length > 0 && !wireOnAir();
     b.textContent = 'AUTOMATIC: ' + (paused ? 'PAUSED, THIS SHOW IS NOT ON AIR' : on.length ? on.join(' + ') : 'OFF') + (Wire.optsOpen ? ' \u25B4' : ' \u25BE');
@@ -4293,7 +4311,7 @@ function initControl() {
     ['btnWireAlertFlash', 'btnWireAlertFull'].forEach(function (id) { $(id).disabled = !C.canEdit; });
     $('wireTabs').hidden = !ready;
     Array.prototype.forEach.call($('wireTabs').children, function (b) { b.classList.toggle('on', b.dataset.k === Wire.filter); b.setAttribute('aria-pressed', b.dataset.k === Wire.filter ? 'true' : 'false'); });
-    var fits = function (l) { return Wire.filter === 'all' ? true : Wire.filter === 'important' ? (l.tier === 'breaking' || l.tier === 'important') : Wire.filter === 'articles' ? !!wireArticle(l) : l.category === Wire.filter; };
+    var fits = function (l) { return Wire.filter === 'all' ? true : Wire.filter === 'event' ? !!l.live_event : Wire.filter === 'important' ? (l.tier === 'breaking' || l.tier === 'important') : Wire.filter === 'articles' ? !!wireArticle(l) : l.category === Wire.filter; };
     var shown = ready ? Wire.lines.filter(fits).slice(0, WIRE_SHOWN) : [];
     /* Rebuilding every few seconds would swap a button out from under a finger and lose the place in the list. */
     var tz = wireZone();
@@ -4482,7 +4500,7 @@ function initControl() {
     var fullSaved = lsGet('overlaydesk.wireFullFor', null);
     if (fullSaved === 'breaking' || fullSaved === 'important') $('wireFullFor').value = fullSaved;
     $('wireFullFor').onchange = function () { lsSet('overlaydesk.wireFullFor', $('wireFullFor').value); wireOptsLabel(); };
-    ['wireFlashFor', 'wireTickerFor'].forEach(function (id) {
+    ['wireFlashFor', 'wireTickerFor', 'wireEventFor'].forEach(function (id) {
       var v = lsGet('overlaydesk.' + id, null);
       if (v !== null && $(id).querySelector('option[value="' + String(v).replace(/[^a-z]/g, '') + '"]')) $(id).value = String(v);
       $(id).onchange = function () { lsSet('overlaydesk.' + id, $(id).value); wireOptsLabel(); };
